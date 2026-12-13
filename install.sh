@@ -66,6 +66,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -197,13 +198,18 @@ def do_status():
                 print(f"    ! {leg:26s} LEGACY PRESENT (use --prune-legacy)")
 
     print("\nLocal CLI prerequisites:")
-    for bin_name in ("python3", "codex", "claude"):
-        found = shutil.which(bin_name) or (
-            str(Path.home() / ".local/bin/claude")
-            if bin_name == "claude" and (Path.home() / ".local/bin/claude").exists()
-            else None
-        )
-        print(f"  - {bin_name:10s} {found or 'MISSING'}")
+    py_found = shutil.which("python3")
+    print(f"  - {'python3':10s} {py_found or 'MISSING'}")
+    best_codex, codex_ver = find_best_codex()
+    ver_tag = f" (v{'.'.join(map(str, codex_ver))})" if best_codex and codex_ver != (0,) else ""
+    warn_tag = "  [WARN: < 0.177.1 may reject gpt-6.3-astra]" if best_codex and codex_ver < (0, 177, 1) else ""
+    print(f"  - {'codex':10s} {(best_codex + ver_tag + warn_tag) if best_codex else 'MISSING'}")
+    claude_found = shutil.which("claude") or (
+        str(Path.home() / ".local/bin/claude")
+        if (Path.home() / ".local/bin/claude").exists()
+        else None
+    )
+    print(f"  - {'claude':10s} {claude_found or 'MISSING'}")
     print(f"  - ANTHROPIC_API_KEY {'SET' if os.environ.get('ANTHROPIC_API_KEY') else 'NOT_SET'}")
     mcp_cfg = Path.home() / ".gemini/config/mcp_config.json"
     if mcp_cfg.is_file():
@@ -303,25 +309,53 @@ def do_install():
     if backup_root is not None:
         print(f"\nBackups saved in: {backup_root}")
 
+def _codex_version_tuple(bin_path):
+    try:
+        out = subprocess.check_output([bin_path, "--version"], text=True, stderr=subprocess.STDOUT, timeout=5)
+        m = re.search(r"(\d+(?:\.\d+)+)", out)
+        if m:
+            return tuple(int(p) for p in m.group(1).split("."))
+    except Exception:
+        pass
+    return (0,)
+
+def find_best_codex():
+    candidates = [
+        "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+        shutil.which("codex") or "",
+        "/opt/homebrew/bin/codex",
+        "/usr/local/bin/codex",
+    ]
+    seen = []
+    for c in candidates:
+        if c and c not in seen and os.access(c, os.X_OK):
+            seen.append(c)
+    if not seen:
+        return None, (0,)
+    best = max(seen, key=_codex_version_tuple)
+    return best, _codex_version_tuple(best)
+
 def register_codex_astra_mcp():
     cfg_path = Path.home() / ".gemini/config/mcp_config.json"
     cfg_path.parent.mkdir(parents=True, exist_ok=True)
     cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.is_file() else {}
     servers = cfg.setdefault("mcpServers", {})
     py = shutil.which("python3") or "/usr/bin/python3"
-    codex_bin = shutil.which("codex") or "/opt/homebrew/bin/codex"
+    codex_bin, ver = find_best_codex()
+    codex_bin = codex_bin or "/opt/homebrew/bin/codex"
     script = str(SKILLS_SRC / "astra-review" / "scripts" / "codex_astra_mcp.py")
     servers["codex-astra"] = {
         "command": py,
         "args": [script],
         "env": {
             "CODEX_BIN": codex_bin,
-            "CODEX_DEFAULT_MODEL": "gpt-6.2-astra",
-            "CODEX_DEFAULT_EFFORT": "high",
+            "CODEX_ASTRA_MODEL": "gpt-6.3-astra",
+            "CODEX_ASTRA_EFFORT": "high",
         },
     }
     cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
-    print(f"\nRegistered codex-astra MCP -> {cfg_path} (script={script})")
+    ver_str = ".".join(map(str, ver)) if ver != (0,) else "unknown"
+    print(f"\nRegistered codex-astra MCP -> {cfg_path} (codex={codex_bin} v{ver_str}, model=gpt-6.3-astra)")
 
 if mode == "status":
     do_status()

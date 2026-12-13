@@ -109,4 +109,4 @@ claude -p --bare --restricted --strict-mcp-config \
 
 Verify every cited `file:line`, lemma gap, or counterexample locally before
 patching files, and report exact cost (when `--output-format json` is used)
-plus any disagreements between Gemini, GPT-6.2 Astra, and Claude Fable 5.2.
+plus any disagreements between Gemini, GPT-6.3 Astra, and Claude Fable 5.2.

@@ -41,7 +41,7 @@ cd agent-skills
 | **`harness-prompt-audit`** | Unified provider-agnostic harness + prompt audit (git-blame provenance, 4-class sorting, binding Keep Lists, plus live-verified Claude Fable 5.2 `R1–R9` & `[BENCHMARK-SHARED]` hygiene) | Yes | Yes | Yes |
 | **`lean4-mathlib`** | Lean 4 / Mathlib theorem discovery (`leansearch.net` + Loogle zero-dependency CLI), tactic selection, coercion hygiene, and formalization manuals | Yes | Yes | Yes |
 | **`socratic-tutor`** | Structured Socratic tutoring & adversarial defense drilling (diagnostic, 0–5 skill map, spaced review, local artifact grounding) | Yes | Yes | Yes |
-| **`astra-review`** | Read-only cross-family review handoff to **GPT-6.2 Astra** via Codex CLI (or `codex-astra` MCP in Antigravity) | Yes | Yes | Skipped* |
+| **`astra-review`** | Read-only cross-family review handoff to **GPT-6.3 Astra** via Codex CLI (or `codex-astra` MCP in Antigravity) | Yes | Yes | Skipped* |
 | **`fable-review`** | Read-only cross-family review handoff to **Claude Fable 5.2** via Claude Code `--bare` mode (`ANTHROPIC_API_KEY` + hard `--max-budget-usd`) | Yes | Skipped* | Yes |
 | **`oeis-submission`** | Strict OEIS house style drafting, auditing, and editor review workflow | Yes | Yes | Yes |
 | **`zenodo-upload`** | Programmatic Zenodo draft/DOI uploader (`zenodo_upload.py`, MD5-verified, `~/.env` only) | Yes | Yes | Yes |

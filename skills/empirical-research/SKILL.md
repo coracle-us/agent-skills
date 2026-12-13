@@ -71,7 +71,7 @@ and artifact schema: [references/coe-integrity-audit.md](./references/coe-integr
 
 * **Cross-family audit rule:** Never let the writing/coding session self-certify
   **I2** or **I4**. Run a fresh-context auditor—preferring a different model
-  family via `astra-review` (GPT-6.2 Astra) or `fable-review` (Claude Fable 5.2)
+  family via `astra-review` (GPT-6.3 Astra) or `fable-review` (Claude Fable 5.2)
   for blind protocol & method–code inspection.
 
 ---

@@ -2,24 +2,31 @@
 name: astra-review
 description: >-
   Hand off a difficult proof, experimental design, architecture decision, or
-  code diff to GPT-6.2 Astra via Codex for independent external review
+  code diff to GPT-6.3 Astra via Codex for independent external review
   (third-family error decorrelation alongside Gemini and Claude). Uses the
   global `codex-astra` MCP server (`codex` / `codex-reply`) by default for
   clean read-only multi-turn reviews, with an async `codex exec` / `codex
-  review` CLI fallback for long `xhigh` audits or sessions where MCP has not
-  reloaded. USE WHEN: /astra-review, "ask Astra", "get a GPT-6.2 Astra review",
-  "hand off to Codex", "external review with Astra", "third-family referee".
-  NEVER USE: inside automated benchmark sweeps, high-volume batch pipelines, or
-  autonomous background swarm loops.
+  review` CLI fallback for long `xhigh`/`max` audits or sessions where MCP has
+  not reloaded. USE WHEN: /astra-review, "ask Astra", "get a GPT-6.3 Astra
+  review", "hand off to Codex", "external review with Astra", "third-family
+  referee". NEVER USE: inside automated benchmark sweeps, high-volume batch
+  pipelines, or autonomous background swarm loops.
 ---
 
-# Astra Review (GPT-6.2 Astra Handoff via Codex)
+# Astra Review (GPT-6.3 Astra Handoff via Codex)
 
-Escalate complex, high-stakes problems to **GPT-6.2 Astra** through the local
-Codex CLI (`codex` `0.172.0+`, `Logged in using ChatGPT`) for independent
+Escalate complex, high-stakes problems to **GPT-6.3 Astra** through the local
+Codex CLI (`codex` `0.177.1+`, `Logged in using ChatGPT`) for independent
 cross-family verification and critique. Works from **Antigravity** (Path A MCP
 or Path B CLI) and **Claude Code** (Path B CLI); do not self-invoke from inside
 Codex.
+
+> **Codex version note (`gpt-6.3-astra`):** Older CLI builds (e.g., Homebrew
+> `0.172.0`) reject `gpt-6.3-astra` on ChatGPT accounts. If `codex --version`
+> is `< 0.177.1`, prefer ChatGPT Desktop's bundled binary
+> (`/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`) or run
+> `brew upgrade --cask codex`. Both `codex_astra_mcp.py` and `install.sh --mcp`
+> auto-select the newest installed `codex` binary.
 
 ## Hard Guardrails
 
@@ -33,7 +40,9 @@ Codex.
    audits, and refereeing. Only pass `sandbox: "workspace-write"` if the user
    explicitly asks Astra to edit workspace files.
 3. **Valid reasoning effort:** Pass `reasoning_effort` as `"low"`, `"medium"`,
-   `"high"` (default), or `"xhigh"` (`gpt-6.2-astra` rejects `"none"`).
+   `"high"` (default), `"xhigh"`, or `"max"` (`gpt-6.3-astra` rejects `"none"`;
+   prefer Path B async CLI for `"xhigh"`/`"max"` audits that may exceed the
+   3-minute MCP RPC timeout).
 4. **Blind-referee isolation:** For math proofs, Lean checks, and methodology
    audits, hand Astra **only** ground-truth artifacts (verbatim `sources/`,
    numbered `PROOF.md`, Lean files, git diff, or a self-contained `reviews/`
@@ -53,7 +62,7 @@ listed in `<mcp_servers>` and expected runtime is under ~3 minutes (`medium` /
 1. Call `call_mcp_tool` with `ServerName: "codex-astra"`, `ToolName: "codex"`:
    ```json
    {
-     "model": "gpt-6.2-astra",
+     "model": "gpt-6.3-astra",
      "cwd": "<absolute-workspace-dir>",
      "sandbox": "read-only",
      "reasoning_effort": "high",
@@ -89,14 +98,14 @@ blocked; allow 5+ minutes for `xhigh` audits):
 
 - **Read-only general / proof / design audit (ephemeral, clean output file; works in Antigravity and Claude Code):**
   ```bash
-  codex exec --ephemeral -m gpt-6.2-astra -c 'model_reasoning_effort="high"' -c 'approval_policy="never"' -s read-only -C <workspace_dir> -o <output_md> - < <prompt_file>
+  codex exec --ephemeral -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -c 'approval_policy="never"' -s read-only -C <workspace_dir> -o <output_md> - < <prompt_file>
   ```
-  *(Use `model_reasoning_effort="xhigh"` for hardest proofs/designs; add
+  *(Use `model_reasoning_effort="xhigh"` or `"max"` for hardest proofs/designs; add
   `--skip-git-repo-check` if `<workspace_dir>` is outside a git repo.)*
 
 - **Native git diff review:**
   ```bash
-  codex review --uncommitted -c 'model="gpt-6.2-astra"' -c 'model_reasoning_effort="high"'
+  codex review --uncommitted -c 'model="gpt-6.3-astra"' -c 'model_reasoning_effort="high"'
   ```
   *(Or `--base main` / `--commit <SHA>`.)*
 
@@ -126,4 +135,4 @@ Treat Astra's reply as an independent expert critique, not an oracle:
 1. Verify every cited `file:line`, counterexample, or Lean claim directly in the
    workspace before patching code or proofs.
 2. Present a concise synthesis to the user highlighting confirmed issues,
-   any points where Gemini and GPT-6.2 Astra disagree, and proposed next edits.
+   any points where Gemini and GPT-6.3 Astra disagree, and proposed next edits.

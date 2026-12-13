@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Minimal zero-dependency stdio MCP server bridging Antigravity to Codex CLI (GPT-6.2 Astra).
+"""Minimal zero-dependency stdio MCP server bridging Antigravity to Codex CLI (GPT-6.3 Astra).
 
 Exposes two tools compatible with Antigravity's `mcp_config.json`:
-  - `codex`: Start a read-only (by default) GPT-6.2 Astra review/handoff via `codex exec --json`.
+  - `codex`: Start a read-only (by default) GPT-6.3 Astra review/handoff via `codex exec --json`.
   - `codex-reply`: Continue an existing Codex thread via `codex exec resume <threadId> --json`.
 """
 
@@ -10,30 +10,71 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
-CODEX_BIN = os.environ.get("CODEX_BIN", "/opt/homebrew/bin/codex")
-DEFAULT_MODEL = os.environ.get("CODEX_ASTRA_MODEL", "gpt-6.2-astra")
-DEFAULT_EFFORT = os.environ.get("CODEX_ASTRA_EFFORT", "high")
-ALLOWED_EFFORTS = ("low", "medium", "high", "xhigh")
+
+def _codex_version_tuple(bin_path: str) -> tuple[int, ...]:
+    try:
+        out = subprocess.check_output([bin_path, "--version"], text=True, stderr=subprocess.STDOUT, timeout=5)
+        m = re.search(r"(\d+(?:\.\d+)+)", out)
+        if m:
+            return tuple(int(p) for p in m.group(1).split("."))
+    except Exception:
+        pass
+    return (0,)
+
+
+def _resolve_codex_bin() -> str:
+    env_bin = os.environ.get("CODEX_BIN", "").strip()
+    if env_bin and os.access(env_bin, os.X_OK):
+        return env_bin
+    candidates = [
+        "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+        shutil.which("codex") or "",
+        "/opt/homebrew/bin/codex",
+        "/usr/local/bin/codex",
+    ]
+    seen: list[str] = []
+    for c in candidates:
+        if c and c not in seen and os.access(c, os.X_OK):
+            seen.append(c)
+    if not seen:
+        return env_bin or "codex"
+    return max(seen, key=_codex_version_tuple)
+
+
+CODEX_BIN = _resolve_codex_bin()
+DEFAULT_MODEL = (
+    os.environ.get("CODEX_ASTRA_MODEL")
+    or os.environ.get("CODEX_DEFAULT_MODEL")
+    or "gpt-6.3-astra"
+)
+DEFAULT_EFFORT = (
+    os.environ.get("CODEX_ASTRA_EFFORT")
+    or os.environ.get("CODEX_DEFAULT_EFFORT")
+    or "high"
+)
+ALLOWED_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 ALLOWED_SANDBOXES = ("read-only", "workspace-write")
 
 SERVER_INFO = {
     "name": "codex-astra",
-    "title": "Codex GPT-6.2 Astra",
-    "version": "1.0.0",
+    "title": "Codex GPT-6.3 Astra",
+    "version": "1.1.0",
 }
 
 TOOLS = [
     {
         "name": "codex",
-        "title": "Codex (GPT-6.2 Astra)",
+        "title": "Codex (GPT-6.3 Astra)",
         "description": (
-            "Run a GPT-6.2 Astra handoff/review session through local Codex CLI. "
+            "Run a GPT-6.3 Astra handoff/review session through local Codex CLI. "
             "Defaults to read-only sandbox and high reasoning effort; returns threadId for codex-reply."
         ),
         "inputSchema": {
@@ -50,13 +91,13 @@ TOOLS = [
                 },
                 "model": {
                     "type": "string",
-                    "description": "Codex model slug (default: gpt-6.2-astra).",
+                    "description": "Codex model slug (default: gpt-6.3-astra).",
                     "default": DEFAULT_MODEL,
                 },
                 "reasoning_effort": {
                     "type": "string",
                     "enum": list(ALLOWED_EFFORTS),
-                    "description": "Reasoning effort (low, medium, high, xhigh; default: high).",
+                    "description": "Reasoning effort (low, medium, high, xhigh, max; default: high).",
                     "default": DEFAULT_EFFORT,
                 },
                 "sandbox": {
@@ -100,8 +141,8 @@ TOOLS = [
     },
     {
         "name": "codex-reply",
-        "title": "Codex Reply (GPT-6.2 Astra)",
-        "description": "Continue an existing GPT-6.2 Astra Codex session using its threadId.",
+        "title": "Codex Reply (GPT-6.3 Astra)",
+        "description": "Continue an existing GPT-6.3 Astra Codex session using its threadId.",
         "inputSchema": {
             "type": "object",
             "additionalProperties": False,
@@ -120,7 +161,7 @@ TOOLS = [
                 },
                 "model": {
                     "type": "string",
-                    "description": "Optional model override (default: gpt-6.2-astra).",
+                    "description": "Optional model override (default: gpt-6.3-astra).",
                     "default": DEFAULT_MODEL,
                 },
                 "reasoning_effort": {
@@ -307,7 +348,7 @@ def _run_codex(tool_name: str, args: dict[str, Any]) -> dict[str, Any]:
                 },
             }
 
-        header = f"[GPT-6.2 Astra | model={model} | effort={effort} | threadId={thread_id}]\n\n"
+        header = f"[GPT-6.3 Astra | model={model} | effort={effort} | threadId={thread_id}]\n\n"
         return {
             "isError": False,
             "content": [{"type": "text", "text": header + reply_text}],
