@@ -15,12 +15,13 @@ following upstream works and retain their respective attributions and licenses:
    under **CC BY 4.0**, incorporating multi-agent principles from ASRI Agent
    Management Science, Cogentic (`arXiv:2609.40324`), Teamwork-LEAP
    (`arXiv:2606.03303`), and ScientistTwo (`arXiv:2609.19644`).
-3. **`skills/move-37/`**, **`skills/be-ambitious/`**, and
-   **`skills/harness-prompt-audit/`** — Adapted from Daniel McAteer / Attention
-   Heads (`github.com/DannyMac180/skills`, MIT License), incorporating Felix
-   Rieseberg's *"Be Ambitious"* prompt, Lance Martin / Anthropic's *"Unhobbling
-   agent harnesses"* (`claude.dev`), and Anthropic's live *Prompting Claude
-   Fable 5.2* guide.
+3. **`skills/move-37/`**, **`skills/be-ambitious/`**, **`skills/be-delusional/`**,
+   and **`skills/harness-prompt-audit/`** — Adapted from Daniel McAteer /
+   Attention Heads (`github.com/DannyMac180/skills`, MIT License), incorporating
+   Felix Rieseberg's *"Be Ambitious"* prompt, Lauren Tan's (`@poteto`) *"Be
+   Delusional"* prompt pattern, Lance Martin / Anthropic's *"Unhobbling agent
+   harnesses"* (`claude.dev`), and Anthropic's live *Prompting Claude Fable 5.2*
+   guide.
 4. **`skills/socratic-tutor/`** — Adapted from Jane Street
    (`janestreet/agent_skills/socratic-tutor`), preserving the Socratic mastery
    loop with local artifact grounding.

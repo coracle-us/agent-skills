@@ -30,12 +30,13 @@ cd agent-skills
 
 ---
 
-## Included Skills (11)
+## Included Skills (12)
 
 | Skill | Purpose | Antigravity | Claude Code | Codex |
 | :--- | :--- | :---: | :---: | :---: |
 | **`move-37`** | Lateral reframing (Direct-Move trap check, immutable spec lock, high-prior ban, 5-axis search & 4-rule kill log; Interactive + Autonomous Escape-Hatch modes) | Yes | Yes | Yes |
 | **`be-ambitious`** | Vertical rigor booster (expert moves, rawest primary sources, external pass/fail check without expanding scope) | Yes | Yes | Yes |
+| **`be-delusional`** | Order-of-magnitude forcing function (10×–100× leap, 50%+ radical subtraction, universal sweep, or exhaustive proof/counterexample locked to an ironclad invariant & honest ceiling bar) | Yes | Yes | Yes |
 | **`structured-math-research`** | Error-corrected math & Lean 4 workflow (`sources/`, Lamport `PROOF.md`, `DEAD_ENDS.md`, blind referees, necessity pruning, AMS/Cogentic decoupled exploration) | Yes | Yes | Yes |
 | **`empirical-research`** | CoE 4-Way Integrity Audit (`I1–I4`) + budgeted ScientistTwo-Lite loop, `IMPOSSIBLE.md` ceiling log, and stigmergic ledger routing | Yes | Yes | Yes |
 | **`harness-prompt-audit`** | Unified provider-agnostic harness + prompt audit (git-blame provenance, 4-class sorting, binding Keep Lists, plus live-verified Claude Fable 5.2 `R1–R9` & `[BENCHMARK-SHARED]` hygiene) | Yes | Yes | Yes |
